@@ -1,0 +1,52 @@
+# ──────────────────────────────────────────────────────────
+# GNW Hybrid Model — Research Configuration
+# ──────────────────────────────────────────────────────────
+
+experiment:
+  random_seed: 42
+  n_folds: 5
+  test_size: 0.20
+  n_repeats: 3          # repeated CV for stability estimation
+
+gbdt:
+  boosting_type: gbdt
+  num_leaves: 31
+  n_estimators: 200
+  learning_rate: 0.1
+  min_child_samples: 20
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.0
+  reg_lambda: 0.0
+  random_state: 42
+  verbosity: -1
+
+value_head_krr:
+  alpha: 1.0                     # ridge regularisation strength
+  kernel: "precomputed"          # tree kernel is precomputed
+
+value_head_mlp:
+  hidden_dims: [64, 32]
+  activation: "relu"             # relu | gelu | tanh
+  learning_rate: 0.001
+  epochs: 200
+  batch_size: 64
+  weight_decay: 0.0001
+  validation_split: 0.1
+  patience: 20                   # early stopping
+
+attention:
+  temperature: 1.0               # softmax denominator; 1.0 = "zero-temperature" hard tree routing
+  normalize_kernel: true         # divide tree kernel by n_trees
+
+data:
+  n_train: 2000
+  n_test: 500
+  n_features: 20
+  noise_level: 0.1
+  n_datasets: 4                  # synthetic datasets with different structures
+
+evaluation:
+  metrics: ["rmse", "mae", "r2", "spearman"]
+  log_predictions: false
+  plot: true

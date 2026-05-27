@@ -1,0 +1,34 @@
+[
+  {
+    "mean_within_leaf_var": 0.7185813459197262,
+    "median_leaf_size": 30,
+    "r2_leaf_mean": 0.48565897201054287,
+    "n_leaves_used": 6200,
+    "dataset_id": 0,
+    "dataset_desc": "Linear + pairwise interactions"
+  },
+  {
+    "mean_within_leaf_var": 0.6842583766828386,
+    "median_leaf_size": 33,
+    "r2_leaf_mean": 0.48793576049236653,
+    "n_leaves_used": 6200,
+    "dataset_id": 1,
+    "dataset_desc": "Piecewise constant (tree\u2011friendly)"
+  },
+  {
+    "mean_within_leaf_var": 0.7556817367123914,
+    "median_leaf_size": 31,
+    "r2_leaf_mean": 0.4125061524577519,
+    "n_leaves_used": 6200,
+    "dataset_id": 2,
+    "dataset_desc": "Smooth non\u2011linear (sin/cos/rational)"
+  },
+  {
+    "mean_within_leaf_var": 0.9332578099596512,
+    "median_leaf_size": 28,
+    "r2_leaf_mean": 0.26119827507341875,
+    "n_leaves_used": 6200,
+    "dataset_id": 3,
+    "dataset_desc": "High\u2011order interactions + spare signal"
+  }
+]

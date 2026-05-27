@@ -1,0 +1,9 @@
+Based on the Generalized Nadaraya-Watson (GNW) framework from the text, the optimal approach is to implement both and use an ablation study (or a diagnostic selection rule) to choose the best fit for your specific dataset.
+
+The framework actively treats the value head choice as a diagnostic decision rather than a single universal default. Here is how the text breaks down the decision:
+
+Kernel Ridge Regression (KRR): This should be your baseline value head. It is computationally cheap and excels when the target is spectrally concentrated in the kernel's leading directions. It is particularly useful when the GBDT's own leaf values have excess variance that the ridge regularizer can smooth out.
+
+Small Neural MLP: You should step up to an MLP when the region bias diagnostic suggests the simpler KRR refit is underfitting. If the true regression function varies substantially and non-linearly within the spatial regions (leaves) defined by the tree, the MLP provides the necessary expressive power to capture those intra-leaf dynamics.
+
+Since the original text notes that both KRR and neural leaf-value heads form a "tight top cluster" on benchmarks, setting up an ablation study to compare them side-by-side is exactly the right instinct. It will definitively tell you whether the extra complexity of the MLP is warranted for your specific tabular data, or if the more elegant, globally regularized KRR is sufficient.

@@ -1,0 +1,14 @@
+# GNW-Attention: Core Dependencies
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.2.0
+lightgbm>=4.0.0
+torch>=2.0.0
+matplotlib>=3.6.0
+pandas>=1.5.0
+
+# Optional (for XGBoost engine)
+# xgboost>=1.7.0
+
+# Optional (for faster kernel computation)
+# pykeops>=2.0

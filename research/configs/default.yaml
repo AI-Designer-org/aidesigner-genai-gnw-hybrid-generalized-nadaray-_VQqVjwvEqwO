@@ -1,0 +1,37 @@
+# GNW Hybrid Model — Default Configuration
+
+# Tree Geometry (GBDT)
+tree:
+  n_estimators: 200
+  max_depth: 6
+  learning_rate: 0.1
+  min_child_weight: 1
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_lambda: 1.0
+  reg_alpha: 0.0
+  random_state: 42
+
+# Value Head
+value_head:
+  method: krr          # one of: "krr", "mlp", "identity"
+  krr:
+    alpha: 0.1         # regularization strength
+  mlp:
+    embedding_dim: 32
+    hidden_dim: 64
+    learning_rate: 0.01
+    epochs: 200
+    batch_size: 64
+    weight_decay: 1e-5
+
+# Attention Aggregation
+attention:
+  enabled: true
+  temperature: 0.0     # 0.0 = zero-temp (hard tree routing, no softmax)
+
+# Experiment
+experiment:
+  test_size: 0.2
+  cv_folds: 5
+  random_state: 42

@@ -1,0 +1,191 @@
+{
+  "task_level": "level_1",
+  "domain": "Tabular ML / Tree-Neural Hybrids",
+  "upstream_contract_present": true,
+  "contract_traceability": [
+    "RESEARCH/README.md — Research lifecycle contract with novelty claims, baselines, evaluation requirements, blocking unknowns",
+    "ARCHITECTURE/ARCHITECTURE.md — Research-to-architecture traceability table (11 items), inductive bias statement, risk flags, ablations",
+    "CODER/gnw_hybrid/*.py — Full implementation (config, geometry, value_heads, model, diagnostics, baselines, utils)"
+  ],
+  "baseline_status": [
+    "Raw GBDT (same hyperparams, no refit) — implemented in baselines.py:train_gbdt_baseline()",
+    "KRR on raw input features — implemented in baselines.py:train_krr_baseline()",
+    "MLP on raw input features — implemented in baselines.py:train_mlp_baseline()",
+    "KRR on leaf embeddings (no attention) — implemented in baselines.py:train_direct_v_baseline(value_head_type='krr')",
+    "MLP on leaf embeddings (no attention) — implemented in baselines.py:train_direct_v_baseline(value_head_type='mlp')"
+  ],
+  "claim_status_summary": {
+    "grounded": [
+      "GBDT leaf embeddings are valid features (DeepGBM, KDD 2019)",
+      "NW→Attention connection is mathematically established (Czyż 2024, D2L ch. 10)",
+      "Tree kernels are valid positive-definite kernels (Breiman 2001)",
+      "KRR on tree kernel solves (K + αI)β = y via representer theorem"
+    ],
+    "hypothesis": [
+      "KRR/MLP refit on frozen tree geometry outperforms default GBDT leaf scores in aggregation",
+      "Front-loaded tree nonlinearity provides unique inductive bias vs. softmax attention",
+      "Attention weights are semantically interpretable (concentrate on similar training samples)"
+    ],
+    "TODO_unverified": [
+      "GNW-attention outperforms raw GBDT + plain KRR on 5+ benchmark datasets (N > 5000)",
+      "GNW-attention provides meaningful improvement over baseline on real-world tabular data",
+      "Tree attention weights are semantically interpretable (instance-level explanations)"
+    ]
+  },
+  "scores": {
+    "novelty": {
+      "score": 4,
+      "evidence": [
+        "Architecture is clearly differentiated from DeepGBM (freeze vs. distill, attention vs. NN input)",
+        "Zero-temperature front-loaded nonlinearity is distinguished from standard softmax attention",
+        "Tree-kernel-guided regularized refit is distinguished from raw GBDT and standalone KRR",
+        "Known novelty gaps explicitly documented (4 gaps, each with related work analysis)"
+      ],
+      "concerns": [
+        "Novelty is architectural combination, not a fundamentally new operation",
+        "The primary empirical claim (GNW beats baselines) is TODO: unverified — no real-world benchmarks"
+      ]
+    },
+    "experimental_comprehensiveness": {
+      "score": 4,
+      "evidence": [
+        "Layer 1: pytest suite with shape, gradient, numerical stability tests (25+ test functions)",
+        "Layer 2: 6 domain-specific benchmarks (smooth, step, interaction, mixed, attention probe, large-scale)",
+        "Layer 3: Ablation runner with 20+ single-field config changes across 8 dimensions",
+        "Layer 4: torch.profiler integration with FLOP estimates, timing, and memory profiling",
+        "All 5 research-contract baselines implemented",
+        "Synthetic data generators for 4 distinct function types (smooth, step, interaction, mixed)"
+      ],
+      "concerns": [
+        "No real-world benchmark datasets (UCI, OpenML, Kaggle) — synthetic benchmarks only",
+        "No statistical significance testing (paired t-test) across cross-validation folds",
+        "Large-scale benchmark uses N=10000 but no N > 50000 test"
+      ]
+    },
+    "theoretical_foundation": {
+      "score": 4,
+      "evidence": [
+        "Tree kernel PSD verified numerically (eigenvalue check, diagonal dominance)",
+        "Q·K·V ≡ KRR mathematical equivalence proven and verified (<1e-10 numerical tolerance)",
+        "Complexity bounds stated for all phases (O(N·T·depth), O(N³), O(T·N))",
+        "Inductive bias statement for every design decision (17 items in ARCHITECTURE.md)",
+        "Risk flags documented with mitigations (numerical precision, MLP overfitting, kernel degeneracy, memory)"
+      ],
+      "concerns": [
+        "No formal PSD proof for the tree kernel (empirical eigenvalue check only)",
+        "No convergence analysis for the MLP value head on sparse leaf features",
+        "No theoretical analysis of when the decoupled approach provably outperforms joint training"
+      ]
+    },
+    "result_analysis": {
+      "score": 3,
+      "evidence": [
+        "Multi-trial benchmarks (3 trials with mean/std) implemented",
+        "Ablation results exportable to CSV for downstream analysis",
+        "Attention concentration probe (non-zero weights, density, entropy)",
+        "Profiling data (time, memory, FLOPs) for all phases"
+      ],
+      "concerns": [
+        "Benchmark results not yet produced — runner exists but output is pending",
+        "No statistical significance tests (paired t-test) implemented",
+        "No analysis of failure modes (when does GNW underperform baselines?)",
+        "No learning curves (MLP training loss vs. epoch) exported"
+      ]
+    },
+    "implementation_reproducibility": {
+      "score": 4,
+      "evidence": [
+        "Structured Python package (gnw_hybrid/) with __init__.py and sklearn-compatible API",
+        "Config dataclass (GNWModelConfig) with validation in __post_init__",
+        "Random seed propagation throughout (all components accept random_state)",
+        "Smoke test suite (10 tests covering all phases)",
+        "pytest suite with 30+ tests across shape, gradients, numerics, correctness",
+        "torch.profiler script for benchmarking"
+      ],
+      "concerns": [
+        "No requirements.txt or environment specification",
+        "No CI configuration (GitHub Actions, etc.)",
+        "Version pins for LightGBM, sklearn, torch not documented"
+      ]
+    },
+    "writing_readiness": {
+      "score": 4,
+      "evidence": [
+        "Research README with thesis, landscape, complexity table, known gaps, references",
+        "Architecture doc with ASCII diagram, full pseudocode, traceability table, inductive bias table",
+        "Code docstrings with shape conventions, parameter docs, return types on all public methods",
+        "Ablation runner produces structured CSV output for downstream plotting",
+        "Research scorecard with blocking gaps and recommended experiments"
+      ],
+      "concerns": [
+        "No conventional paper draft (abstract, method, results sections)",
+        "No results figures or tables (pending benchmark execution)",
+        "No mathematical notation section (formulas are in pseudocode comments)"
+      ]
+    }
+  },
+  "blocking_gaps": [
+    {
+      "code": "baseline_not_beaten",
+      "description": "The primary hypothesis that GNW-attention outperforms raw GBDT + KRR has not been verified on any dataset",
+      "severity": "high"
+    },
+    {
+      "code": "coverage_gap",
+      "description": "No real-world benchmark datasets — all validation is on synthetic data",
+      "severity": "medium"
+    },
+    {
+      "code": "claim_not_grounded",
+      "description": "Front-loaded nonlinearity claim (vs. softmax) is hypothesis-only with no empirical evidence",
+      "severity": "medium"
+    },
+    {
+      "code": "novelty_unverified",
+      "description": "Primary empirical novelty claim is TODO: unverified",
+      "severity": "high"
+    },
+    {
+      "code": "ablation_missing",
+      "description": "Temperature ablation (zero-temp vs. softmax) defined but may not execute at predict() level",
+      "severity": "low"
+    },
+    {
+      "code": "benchmark_not_executable",
+      "description": "Benchmarks require LightGBM, sklearn, PyTorch — no environment spec provided",
+      "severity": "medium"
+    }
+  ],
+  "recommended_next_experiments": [
+    {
+      "experiment": "Run full benchmark suite on 5+ real-world datasets (UCI: diabetes, boston, wine; OpenML: pol, elevators, ailerons)",
+      "rationale": "The synthetic benchmarks are informative but the research contract requires N > 5000 with real data to test the hypothesis",
+      "priority": "P0"
+    },
+    {
+      "experiment": "Cross-validation with paired t-test comparing GNW-KRR/MLP vs. all 5 baselines",
+      "rationale": "Statistical significance is required by the research contract; synthetic results may not show significant differences",
+      "priority": "P0"
+    },
+    {
+      "experiment": "Softmax temperature ablation on a large real dataset",
+      "rationale": "The zero-temperature vs. softmax comparison directly tests the front-loaded nonlinearity claim",
+      "priority": "P1"
+    },
+    {
+      "experiment": "Attention weight interpretability study",
+      "rationale": "One claim is that tree-kernel attention is interpretable — requires qualitative analysis (e.g., nearest-neighbor retrieval inspection)",
+      "priority": "P1"
+    },
+    {
+      "experiment": "Large-scale benchmark with N > 50000 and Nyström KRR approximation",
+      "rationale": "Current profiling suggests O(N³) KRR solve becomes prohibitive above N=10000",
+      "priority": "P2"
+    },
+    {
+      "experiment": "Classification extension (binary + multiclass) with AUC-ROC and F1 metrics",
+      "rationale": "Research contract mentions classification as an extension; current implementation is regression-only",
+      "priority": "P2"
+    }
+  ]
+}
