@@ -1,0 +1,31 @@
+{
+  "verdict": "needs_revision",
+  "iteration": 3,
+  "summary": "The draft is close and shows clear improvement over iteration 2: the comparative language is now properly scoped to measured synthetic runs, and the benchmark-traceability problem is mostly addressed with an explicit mapping table. However, one benchmark row is still factually inconsistent with the underlying artifact definitions: the paper labels the 'mixed' benchmark as a purely smooth nonlinear task and gives a generator formula that does not match the implemented mixed benchmark.",
+  "issues": [
+    {
+      "id": "i_07",
+      "severity": "major",
+      "category": "factual",
+      "location": "Validation Setup, Table 'Mapping of paper benchmark labels to artifact benchmark names and generating functions' (rows 3 and footnote); Results table/task naming that reuses 'Smooth nonlinear (mixture of smooth functions)'",
+      "problem": "The benchmark-traceability issue is only partially resolved. The paper now adds a mapping table, but the mapping for the artifact benchmark 'Mixed (smooth + step)' is still factually wrong relative to the implemented generators. In the artifacts, `make_mixed_regression()` is explicitly a mixed smooth+step function (`y = sin(x1) + I(x2 > 0) + x3^2 + noise`), while the paper maps that row to a purely smooth nonlinear function and even states in the footnote that it 'does not contain step discontinuities.' That contradicts the coder/documenter artifact ground truth and makes the reported 0.239 RMSE row non-traceable to the validated benchmark definition.",
+      "suggested_fix": "Make the paper's task name and generating function match the artifact exactly for this row. Either rename the row to something like 'Mixed smooth + step' and use the implemented generator formula, or if a separate smooth-only benchmark was actually run, cite that exact artifact and keep the labels consistent throughout the paper. Remove the current footnote claiming the mixed benchmark has no step component unless you can point to a different measured artifact.",
+      "persisted_from_previous": true
+    }
+  ],
+  "scope_check": {
+    "overstates_empirical_results": false,
+    "claims_sota_without_numbers": false,
+    "relabels_synthetic_as_real": false,
+    "demands_trained_model_results": false,
+    "ignores_research_eval_gaps": false,
+    "states_unverified_claim_as_fact": false,
+    "claims_baseline_superiority_without_coverage": false
+  },
+  "stats": {
+    "blockers": 0,
+    "majors": 1,
+    "minors": 0,
+    "nits": 0
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "verdict": "needs_revision",
+  "iteration": 1,
+  "summary": "The draft is ambitious and mostly respects the reference-architecture scope, but it overstates several artifact-backed results and contains at least one fabricated or non-grounded citation. The main revisions are to align benchmark counts and baseline claims with the validator/documenter artifacts, fix the MLP attention framing inconsistency, and remove unsupported citation/claim details.",
+  "issues": [
+    {
+      "id": "i_01",
+      "severity": "blocker",
+      "category": "research_eval",
+      "location": "Conclusion, bullet list item 5; also Validation Setup, Synthetic Micro-Benchmarks; Introduction, contribution bullets 3 and 4",
+      "problem": "The paper states or implies stronger experiment coverage than the validator artifacts support. It claims 'six synthetic micro-benchmarks', 'all baselines required by the research contract', and lists 'Raw GBDT, KRR, MLP' as covered baselines in the released artifact, but the reported results table only includes Raw GBDT and the documenter benchmark file shows several baseline numbers and ablations as TODO/unverified. This conflicts with validator/research_eval/experiment_coverage.md and documenter/docs/BENCHMARKS.md, which mark multiple baseline result columns and ablations as not yet measured.",
+      "suggested_fix": "Narrow the paper's wording to distinguish implemented baselines/ablations from measured ones. For example: say that the codebase implements the required baselines, but this paper reports only the synthetic comparisons that were actually executed and recorded. Also make the benchmark count consistent with the artifacts (four synthetic regression tasks are reported in the paper; do not claim six synthetic micro-benchmarks unless all six are explicitly described and measured in the paper).",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_02",
+      "severity": "major",
+      "category": "claims",
+      "location": "Related Work, paragraph 2; Proposed Architecture, Phase 3; API/method framing throughout the paper",
+      "problem": "The paper repeatedly frames the MLP path as part of the same zero-temperature attention aggregation mechanism, but the implementation artifacts state that default MLP prediction is direct V prediction and that explicit attention aggregation for MLP is only available via a separate predict_with_attention() path. In particular, documenter/docs/API.md says for MLP 'predict(X)' returns MLP(\u03c6(x)) directly, while attention aggregation for all value heads is a separate method. The current prose blurs this distinction and risks overstating that both KRR and MLP instantiate the same Q\u00b7K\u00b7V retrieval mechanism at inference.",
+      "suggested_fix": "Revise the method and abstract to separate the two inference modes clearly: KRR uses explicit tree-kernel attention aggregation by default; MLP is a value-head refit on frozen tree geometry, with optional attention-style aggregation available as an ablation. Do not describe default GNW-MLP inference as the same explicit Q\u00b7K\u00b7V retrieval unless the paper specifies it is using the attention path rather than direct prediction.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_03",
+      "severity": "blocker",
+      "category": "citations",
+      "location": "Related Work, sentence 'More recently, \\citet{transformer_gbdt_2025} explored the reverse ordering---using Transformer features as GBDT inputs.' and References entry transformer_gbdt_2025",
+      "problem": "The citation 'Transformer features meet gradient boosting' by 'T. Transformer and GBDT Collaboration' is not grounded by any upstream artifact and appears fabricated or at least unverifiable. The critic contract requires flagging fabricated citations as blockers.",
+      "suggested_fix": "Remove this citation and the associated claim unless you can replace it with a real, verifiable paper present in the research artifacts or otherwise known and correctly cited. Do not leave a placeholder-style bibliography entry in a submission draft.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_04",
+      "severity": "major",
+      "category": "factual",
+      "location": "Proposed Architecture, Figure 1 caption and surrounding text",
+      "problem": "The paper includes Figure 1 as 'figures/architecture.pdf' and then refers readers to 'Figure 2 of the companion architecture document for a detailed ASCII diagram.' There is no Figure 2 inside the paper, and the companion architecture artifact is a separate markdown document, not part of the submission. This creates a self-containment problem and likely a missing-asset/compile problem if the PDF is absent from the paper directory.",
+      "suggested_fix": "Ensure the figure asset actually exists in the paper directory and remove the cross-reference to a non-paper 'Figure 2 of the companion architecture document'. If the external figure is unavailable, replace the figure with a self-contained textual description or include the diagram directly in the paper/appendix.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_05",
+      "severity": "major",
+      "category": "research_eval",
+      "location": "Results, 'Synthetic Benchmark Performance' bullet 3 and Table 1; Discussion, practitioner implications paragraph",
+      "problem": "The draft turns artifact-side uncertainty into firmer factual language in two places. First, it says all methods are 'within statistical noise of each other' on the high-noise task, but validator artifacts explicitly note that no statistical significance testing is implemented. Second, it generalizes the synthetic diagnostic pattern into 'common in practice,' which is not supported beyond the synthetic tasks. Both phrasings overstate what the current evidence establishes.",
+      "suggested_fix": "Replace 'within statistical noise' with a descriptive statement about overlapping means/std on the synthetic runs, and remove or soften 'common in practice' to 'common across the synthetic tasks studied here'. Add a brief caveat that significance testing and real-data validation are still pending, consistent with scorecard.json and experiment_coverage.md.",
+      "persisted_from_previous": false
+    },
+    {
+      "id": "i_06",
+      "severity": "minor",
+      "category": "structure",
+      "location": "Validation Setup vs. Results task descriptions",
+      "problem": "The task taxonomy is inconsistent across artifacts and within the paper. The validator/documenter artifacts describe smooth, step, interaction, and mixed synthetic tasks, while the paper names four tasks differently and also refers elsewhere to 'six synthetic micro-benchmarks'. This makes it hard to map paper results to the benchmark harness ground truth.",
+      "suggested_fix": "Standardize the benchmark naming and counting throughout the paper to match the executed artifact outputs. If the paper reports four tasks, use those four names consistently and explain any relation to the broader harness components separately.",
+      "persisted_from_previous": false
+    }
+  ],
+  "scope_check": {
+    "overstates_empirical_results": true,
+    "claims_sota_without_numbers": false,
+    "relabels_synthetic_as_real": false,
+    "demands_trained_model_results": false,
+    "ignores_research_eval_gaps": true,
+    "states_unverified_claim_as_fact": true,
+    "claims_baseline_superiority_without_coverage": false
+  },
+  "stats": {
+    "blockers": 2,
+    "majors": 3,
+    "minors": 1,
+    "nits": 0
+  }
+}

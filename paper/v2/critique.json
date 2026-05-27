@@ -1,0 +1,40 @@
+{
+  "verdict": "needs_revision",
+  "iteration": 2,
+  "summary": "The draft is substantially improved and resolves most iteration-1 issues, especially around scope discipline, measured-vs-implemented baselines, and the MLP inference distinction. However, it still overstates what is established about benchmark outcomes by using stronger comparative language than the artifact-backed evidence supports, and it includes at least one incorrect benchmark mapping relative to the documented research outputs.",
+  "issues": [
+    {
+      "id": "i_05",
+      "severity": "major",
+      "category": "research_eval",
+      "location": "Abstract, sentences 7-8; Results, subsection 'Synthetic Benchmark Performance' bullets 1-3; Discussion, practitioner implications paragraph",
+      "problem": "The paper still states comparative findings more strongly than the validator/documenter artifacts warrant. In particular, 'matches or beats raw GBDT on three of four' and 'the MLP value head is the recommended choice across all tasks' read as settled comparative conclusions, but claim_grounding.md marks the key performance claims as hypothesis-level rather than fully grounded, and BENCHMARKS.md itself mixes measured synthetic numbers with broader TODO/unverified research claims. The synthetic measurements can be reported descriptively, but the current wording implies stronger architecture-level validation than the research-eval artifacts support.",
+      "suggested_fix": "Keep the measured synthetic numbers, but weaken interpretive language. For example, describe the table as showing that on the reported synthetic runs GNW-MLP had lower mean RMSE than raw GBDT on three tasks and was close on the fourth, and describe the diagnostic as recommending MLP on these four synthetic tasks rather than as a broader conclusion about the architecture. Reiterate that these are synthetic-run observations, not a validated general-performance claim.",
+      "persisted_from_previous": true
+    },
+    {
+      "id": "i_07",
+      "severity": "major",
+      "category": "factual",
+      "location": "Validation Setup, 'Synthetic Micro-Benchmarks' list items 3-4; Results Table 1 and surrounding discussion",
+      "problem": "The task descriptions in the paper do not cleanly match the benchmark naming used in the artifact ground truth. Validator/documenter artifacts describe the four synthetic task families as smooth, step, interaction, and mixed, whereas the paper reports 'linear + pairwise interactions', 'piecewise constant', 'smooth nonlinear', and 'high-order interactions + sparse signal'. The numeric RMSE values do appear in the artifacts, but at least one mapping is inconsistent: documenter/docs/BENCHMARKS.md associates the ~0.239 row with the mixed (smooth + step) benchmark, while experiment_coverage.md names the synthetic benchmark family 'mixed' rather than a pure smooth-nonlinear task. As written, a reader cannot reliably trace each reported row back to the validated benchmark definition.",
+      "suggested_fix": "Rename the reported synthetic tasks to match the benchmark artifact names exactly, or add a precise sentence/table mapping each paper label to the corresponding benchmark function and artifact source. In particular, verify whether the 0.239 RMSE row corresponds to the 'mixed (smooth + step)' benchmark or to a separately executed smooth-nonlinear benchmark, and then make the paper consistent throughout.",
+      "persisted_from_previous": false
+    }
+  ],
+  "scope_check": {
+    "overstates_empirical_results": true,
+    "claims_sota_without_numbers": false,
+    "relabels_synthetic_as_real": false,
+    "demands_trained_model_results": false,
+    "ignores_research_eval_gaps": false,
+    "states_unverified_claim_as_fact": true,
+    "claims_baseline_superiority_without_coverage": false
+  },
+  "stats": {
+    "blockers": 0,
+    "majors": 2,
+    "minors": 0,
+    "nits": 0
+  }
+}
